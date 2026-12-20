@@ -14,6 +14,7 @@ CODEX_HOME = Path.home() / ".codex"
 LOG_DB = CODEX_HOME / "logs_2.sqlite"
 STATE_DB = CODEX_HOME / "state_5.sqlite"
 SESSIONS_DIR = CODEX_HOME / "sessions"
+FIVE_HOUR_MINUTES = 5 * 60
 WEEKLY_MINUTES = 7 * 24 * 60
 
 
@@ -37,6 +38,7 @@ class RateLimitSnapshot:
     plan_type: str | None
     allowed: bool | None
     limit_reached: bool | None
+    five_hour: LimitWindow
     weekly: LimitWindow
     log_id: int | None
 
@@ -96,10 +98,12 @@ def _extract_rate_limits(data: object, now: datetime | None = None) -> RateLimit
         return None
 
     windows = [_limit_window("raw", rate_limits.get("primary")), _limit_window("raw", rate_limits.get("secondary"))]
+    five_hour = _select_window("5h", FIVE_HOUR_MINUTES, windows, now)
     weekly = _select_window("weekly", WEEKLY_MINUTES, windows, now)
     log.debug(
-        "parsed rate limits updated_at=%s weekly=%s raw=%s",
+        "parsed rate limits updated_at=%s five_hour=%s weekly=%s raw=%s",
         _from_epoch(data.get("ts") or data.get("timestamp") or source.get("ts") or source.get("timestamp")),
+        five_hour,
         weekly,
         windows,
     )
@@ -108,6 +112,7 @@ def _extract_rate_limits(data: object, now: datetime | None = None) -> RateLimit
         plan_type=source.get("plan_type") or rate_limits.get("plan_type") or data.get("plan_type"),
         allowed=rate_limits.get("allowed"),
         limit_reached=rate_limits.get("limit_reached"),
+        five_hour=five_hour,
         weekly=weekly,
         log_id=None,
     )
@@ -203,6 +208,7 @@ def _load_rate_limits_from_sessions(sessions_dir: Path = SESSIONS_DIR) -> RateLi
         plan_type=None,
         allowed=None,
         limit_reached=None,
+        five_hour=_limit_window("5h", None),
         weekly=_limit_window("weekly", None),
         log_id=None,
     )
@@ -251,6 +257,7 @@ def load_rate_limits(log_db: Path = LOG_DB) -> RateLimitSnapshot:
         plan_type=None,
         allowed=None,
         limit_reached=None,
+        five_hour=_limit_window("5h", None),
         weekly=_limit_window("weekly", None),
         log_id=None,
     )
@@ -285,6 +292,7 @@ def load_rate_limits(log_db: Path = LOG_DB) -> RateLimitSnapshot:
             plan_type=snapshot.plan_type,
             allowed=snapshot.allowed,
             limit_reached=snapshot.limit_reached,
+            five_hour=snapshot.five_hour,
             weekly=snapshot.weekly,
             log_id=int(log_id),
         )
@@ -307,7 +315,7 @@ def load_thread(state_db: Path = STATE_DB) -> ThreadSnapshot:
             """
             select model, reasoning_effort, updated_at, cwd, title, tokens_used
             from threads
-            where source = 'cli'
+            where source in ('cli', 'vscode')
             order by updated_at desc
             limit 1
             """
@@ -342,6 +350,7 @@ def load_usage() -> UsageSnapshot:
             plan_type=None,
             allowed=None,
             limit_reached=None,
+            five_hour=_limit_window("5h", None),
             weekly=_limit_window("weekly", None),
             log_id=None,
         )

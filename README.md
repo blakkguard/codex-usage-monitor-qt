@@ -1,13 +1,13 @@
 # Codex Usage Widget
 
-A compact local desktop widget for Codex CLI usage windows.
+A compact desktop widget for the five-hour and weekly Codex usage limits.
 
-It reads Codex's local SQLite state under `~/.codex`:
+It reads local Codex data under `~/.codex`:
 
-- `logs_2.sqlite` for the most recent `codex.rate_limits` event
-- `state_5.sqlite` for the most recently active CLI thread and model
+- Session snapshots under `sessions/`, with a fallback to `codex.rate_limits` events in `logs_2.sqlite`
+- The most recently active desktop or CLI thread and model from `state_5.sqlite`
 
-This does not call OpenAI or burn tokens. The displayed limits are only as fresh as the latest rate-limit event Codex has already logged locally.
+Refresh reads local data without making an API call. Usage figures reflect the last snapshot Codex saved locally.
 
 ## Behavior
 
@@ -16,7 +16,6 @@ This does not call OpenAI or burn tokens. The displayed limits are only as fresh
 - The tray icon tooltip shows the same time information.
 - Right click the tray icon for Show Window, Refresh, Settings, and Exit.
 - The arrow in the widget expands local context details.
-- Refresh rereads local SQLite files only.
 - Settings controls border, widget layout, theme, and autostart.
 - Settings also controls whether closing minimizes to tray.
 - Theme can be `System`, `Dark`, or `Light`.
@@ -33,11 +32,33 @@ This does not call OpenAI or burn tokens. The displayed limits are only as fresh
 - A Qt/KDE Plasma desktop environment is recommended
 
 
-## Run
+## Install the Debian package
+
+The package uses distro-provided PySide6 and Qt packages. On Ubuntu 26.04,
+install the downloaded package with your graphical package installer or with APT:
 
 ```bash
-git clone https://github.com/blakkguard/codex-usage-widget-qt.git
-cd codex-usage-widget-qt
+sudo apt install ./codex-usage-widget_0.2.0_all.deb
+```
+
+Start **Codex Usage Widget** from the application menu. If you previously
+created a launcher pointing to a source checkout, move that user launcher
+out of `~/.local/share/applications` (or the equivalent under
+`XDG_DATA_HOME`) so the packaged launcher can take precedence. Exit the
+source instance from its tray menu before launching the installed copy.
+
+Install a newer versioned `.deb` the same way to upgrade in place. The
+package uses the existing per-user widget settings.
+
+Build a package from this repository with
+`./packaging/build-deb.sh 0.2.0`. It writes the package to `dist/` by default.
+Use a higher version when building an update.
+
+## Run from source
+
+```bash
+git clone https://github.com/blakkguard/codex-usage-monitor-qt.git
+cd codex-usage-monitor-qt
 
 python3 -m venv .venv
 source .venv/bin/activate

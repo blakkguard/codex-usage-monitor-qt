@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Codex Usage Widget
+Comment=View local Codex usage limits
+Exec=/usr/bin/codex-usage-widget
+Icon=codex-usage-widget
+Terminal=false
+Categories=Utility;
