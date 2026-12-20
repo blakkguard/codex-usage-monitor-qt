@@ -1,3 +1,5 @@
+This app was created with Codex under the direction of Blakkguard.
+
 # Codex Usage Monitor
 
 A compact desktop app for the five-hour and weekly Codex usage limits.
@@ -34,21 +36,7 @@ Refresh reads local data without making an API call. Usage figures reflect the l
 
 ## Install a package
 
-### .deb
-
-Replace `PACKAGE.deb` with the downloaded filename.
-
-```bash
-sudo apt install ./PACKAGE.deb
-```
-
-### RPM
-
-Replace `PACKAGE.rpm` with the downloaded filename.
-
-```bash
-sudo dnf install ./PACKAGE.rpm
-```
+Download a native `.deb` or `.rpm` package from the [latest release](https://github.com/blakkguard/codex-usage-monitor-qt/releases/latest) and install it with your system’s package manager if it supports that format. The source instructions below work with Python and PySide6.
 
 Start the app from the application menu under **Utilities**. If you previously
 created a launcher pointing to a source checkout, move it out of
@@ -56,7 +44,7 @@ created a launcher pointing to a source checkout, move it out of
 so the packaged launcher takes precedence.
 
 To upgrade, exit the app from its tray menu and install the newer
-package with the same command. The new version uses your existing settings.
+package the same way. The new version uses your existing settings.
 
 ### Build packages
 
