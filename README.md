@@ -32,26 +32,36 @@ Refresh reads local data without making an API call. Usage figures reflect the l
 - A Qt/KDE Plasma desktop environment is recommended
 
 
-## Install the .deb package
+## Install a package
 
-Run the command from the download directory. Replace `PACKAGE.deb` with the downloaded filename.
+### .deb
+
+Replace `PACKAGE.deb` with the downloaded filename.
 
 ```bash
 sudo apt install ./PACKAGE.deb
 ```
 
+### RPM
+
+Replace `PACKAGE.rpm` with the downloaded filename.
+
+```bash
+sudo dnf install ./PACKAGE.rpm
+```
+
 Start the app from the application menu under **Utilities**. If you previously
-created a launcher pointing to a source checkout, move that user launcher
-out of `~/.local/share/applications` (or the equivalent under
-`XDG_DATA_HOME`) so the packaged launcher can take precedence. Exit the
-source instance from its tray menu before launching the installed copy.
+created a launcher pointing to a source checkout, move it out of
+`~/.local/share/applications` (or the equivalent under `XDG_DATA_HOME`)
+so the packaged launcher takes precedence.
 
-Install a newer versioned `.deb` the same way to upgrade in place. The
-package uses the existing per-user settings.
+To upgrade, exit the app from its tray menu and install the newer
+package with the same command. The new version uses your existing settings.
 
-Build a package from this repository with
-`./packaging/build-deb.sh 0.2.0`. It writes the package to `dist/` by default.
-Use a higher version when building an update.
+### Build packages
+
+- Run `./packaging/build-deb.sh 0.2.0` with `dpkg-deb` installed. The output goes to `dist/`.
+- Run `./packaging/build-rpm.sh 0.2.0` with `rpmbuild` installed. The output goes to `dist/noarch/`.
 
 ## Run from source
 
